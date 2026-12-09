@@ -329,6 +329,96 @@ namespace GeometRi
             }
         }
 
+
+        /// <summary>
+        /// Calculates the intersection point of a segment and a plane.
+        /// Returns false if the segment does not intersect the plane
+        /// at a single point (parallel or lying in the plane).
+        /// </summary>
+        public bool IntersectionWith(
+            Segment3d segment,
+            out Point3d point)
+        {
+            point = null;
+
+            Point3d p1 = segment.P1;
+            Point3d p2 = segment.P2;
+
+            double dx = p2.X - p1.X;
+            double dy = p2.Y - p1.Y;
+            double dz = p2.Z - p1.Z;
+
+            // Evaluate the plane equation at both endpoints.
+            double d1 = A * p1.X +
+                        B * p1.Y +
+                        C * p1.Z +
+                        D;
+
+            double d2 = A * p2.X +
+                        B * p2.Y +
+                        C * p2.Z +
+                        D;
+
+            // If both endpoints are on the same side of the plane,
+            // the segment does not intersect the plane.
+            if ((d1 > GeometRi3D.Tolerance &&
+                 d2 > GeometRi3D.Tolerance) ||
+                (d1 < -GeometRi3D.Tolerance &&
+                 d2 < -GeometRi3D.Tolerance))
+            {
+                return false;
+            }
+
+            // The whole segment is parallel to the plane.
+            double denominator =
+                A * dx +
+                B * dy +
+                C * dz;
+
+            if (Math.Abs(denominator) < GeometRi3D.Tolerance)
+            {
+                // The segment is either parallel to the plane
+                // or lies entirely in the plane.
+                return false;
+            }
+
+            // Parameter of the intersection point.
+            double t = -d1 / denominator;
+
+            // Because of numerical errors, allow a small tolerance
+            // at the segment endpoints.
+            if (t < -GeometRi3D.Tolerance ||
+                t > 1.0 + GeometRi3D.Tolerance)
+            {
+                return false;
+            }
+
+            // Clamp t to the exact segment endpoints.
+            if (t < 0.0)
+                t = 0.0;
+
+            if (t > 1.0)
+                t = 1.0;
+
+            point = new Point3d(
+                p1.X + t * dx,
+                p1.Y + t * dy,
+                p1.Z + t * dz);
+
+            return true;
+        }
+
+        public Point3d IntersectionWith(Segment3d segment) 
+        { 
+            Point3d point; 
+            if (!IntersectionWith(segment, out point)) 
+                throw new Exception("Segment and plane do not have a unique intersection."); 
+            return point; 
+        }
+
+
+
+
         /// <summary>
         /// Finds the common intersection of three planes.
         /// Return 'null' (no common intersection) or object of type 'Point3d', 'Line3d' or 'Plane3d'

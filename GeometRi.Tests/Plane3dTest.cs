@@ -8,6 +8,8 @@ namespace GeometRi_Tests
     [TestClass]
     public class Plane3dTest
     {
+        private const double Tol = 1e-9;
+
         //===============================================================
         // Plane3d tests
         //===============================================================
@@ -198,6 +200,75 @@ namespace GeometRi_Tests
             Plane3d s2 = new Plane3d(p1, -v1);
 
             Assert.IsTrue(Abs(s1.AngleToDeg(s2) - 10) < GeometRi3D.Tolerance);
+        }
+
+        [TestMethod]
+        public void PlaneIntersectsSegment_InMiddle()
+        {
+            Plane3d plane = new Plane3d(
+                new Point3d(0, 0, 0),
+                new Vector3d(1, 0, 0));
+
+            Segment3d segment = new Segment3d(
+                new Point3d(-1, 2, 3),
+                new Point3d(1, 2, 3));
+
+            Point3d p;
+
+            bool result = plane.IntersectionWith(
+                segment,
+                out p);
+
+            Assert.IsTrue(result);
+
+            Assert.AreEqual(0.0, p.X, Tol);
+            Assert.AreEqual(2.0, p.Y, Tol);
+            Assert.AreEqual(3.0, p.Z, Tol);
+        }
+
+        [TestMethod]
+        public void PlaneDoesNotIntersectSegment()
+        {
+            Plane3d plane = new Plane3d(
+                new Point3d(0, 0, 0),
+                new Vector3d(1, 0, 0));
+
+            Segment3d segment = new Segment3d(
+                new Point3d(1, 0, 0),
+                new Point3d(2, 0, 0));
+
+            Point3d p;
+
+            bool result = plane.IntersectionWith(
+                segment,
+                out p);
+
+            Assert.IsFalse(result);
+        }
+
+
+        [TestMethod]
+        public void PlaneIntersectsSegment_AtEndpoint()
+        {
+            Plane3d plane = new Plane3d(
+                new Point3d(0, 0, 0),
+                new Vector3d(1, 0, 0));
+
+            Segment3d segment = new Segment3d(
+                new Point3d(0, 2, 3),
+                new Point3d(1, 2, 3));
+
+            Point3d p;
+
+            bool result = plane.IntersectionWith(
+                segment,
+                out p);
+
+            Assert.IsTrue(result);
+
+            Assert.AreEqual(0.0, p.X, Tol);
+            Assert.AreEqual(2.0, p.Y, Tol);
+            Assert.AreEqual(3.0, p.Z, Tol);
         }
     }
 }

@@ -11,7 +11,7 @@ namespace GeometRi
 #if NET20_OR_GREATER
     [Serializable]
 #endif
-    public class ConvexPolyhedron : FiniteObject, IFiniteObject
+    public partial class ConvexPolyhedron : FiniteObject, IFiniteObject
     {
         public int numVertices, numEdges, numFaces;
         public Point3d[] vertex;

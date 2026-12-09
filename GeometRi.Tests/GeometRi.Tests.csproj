@@ -52,6 +52,7 @@
     <Reference Include="System.Core" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="ConvexPolyhedronClipTest.cs" />
     <Compile Include="Point3dTest.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Line3dTest.cs" />
