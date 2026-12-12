@@ -352,6 +352,86 @@ namespace GeometRi
         }
 
         /// <summary>
+        /// Add outer product of vector to 3x3 matrix.
+        /// </summary>
+        public static void AddOuterProduct(
+            Matrix3d M, Vector3d v)
+        {
+            double[] a = { v.X, v.Y, v.Z };
+
+            for (int i = 0; i < 3; i++)
+                for (int j = 0; j < 3; j++)
+                    M[i, j] += a[i] * a[j];
+        }
+
+        /// <summary>
+        /// Solve 3x3 linear system using Gaussian elimination
+        /// with partial pivoting.
+        /// </summary>
+        public static Vector3d Solve3x3(
+            Matrix3d M, Vector3d rhs)
+        {
+            double[,] a = new double[3, 4];
+
+            for (int i = 0; i < 3; i++)
+            {
+                for (int j = 0; j < 3; j++)
+                    a[i, j] = M[i, j];
+
+                a[i, 3] = rhs[i];
+            }
+
+            for (int k = 0; k < 3; k++)
+            {
+                // Partial pivoting
+                int pivot = k;
+
+                for (int i = k + 1; i < 3; i++)
+                    if (Abs(a[i, k]) > Abs(a[pivot, k]))
+                        pivot = i;
+
+                if (a[pivot, k] == 0.0)
+                    throw new InvalidOperationException(
+                        "Singular shape matrix.");
+
+                // Swap rows
+                if (pivot != k)
+                {
+                    for (int j = k; j < 4; j++)
+                    {
+                        double tmp = a[k, j];
+                        a[k, j] = a[pivot, j];
+                        a[pivot, j] = tmp;
+                    }
+                }
+
+                // Elimination
+                for (int i = k + 1; i < 3; i++)
+                {
+                    double factor = a[i, k] / a[k, k];
+
+                    for (int j = k; j < 4; j++)
+                        a[i, j] -= factor * a[k, j];
+                }
+            }
+
+            // Back substitution
+            Vector3d x = new Vector3d();
+
+            for (int i = 2; i >= 0; i--)
+            {
+                double sum = a[i, 3];
+
+                for (int j = i + 1; j < 3; j++)
+                    sum -= a[i, j] * x[j];
+
+                x[i] = sum / a[i, i];
+            }
+
+            return x;
+        }
+
+        /// <summary>
         /// Defines counterclockwise rotation around axis
         /// </summary>
         /// <param name="axis">Rotation axis</param>
